@@ -362,10 +362,12 @@ def test_accuracy_resolve_conj(shape, dtype):
     x = torch.randn(size=shape, dtype=dtype, device="cpu")
     y = x.conj()
     assert y.is_conj()
+    ref_z = y.resolve_conj()
     with flag_gems.use_gems():
         res_y = y.to(device=flag_gems.device)
         z = res_y.resolve_conj()
     assert not z.is_conj()
+    gems_assert_close(z.to("cpu"), ref_z, dtype=dtype)
 
 
 @pytest.mark.skipif(flag_gems.device == "musa", reason="AssertionError")
